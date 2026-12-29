@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaGuard - Smart Water Monitoring</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <span class="logo">💧</span>
+        <div>
+            <h2>AquaGuard</h2>
+            <p>Smart Water Management</p>
+        </div>
+    </div>
+    <span class="live">● Monitoring System</span>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <div>
+            <h1>Water Monitoring Dashboard</h1>
+            <p>Monitor water consumption and detect unusual usage.</p>
+        </div>
+
+        <button onclick="location.reload()">Refresh Data ↻</button>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Water Consumption</p>
+            <h2>{{ "{:,}".format(total_usage) }} L</h2>
+            <span>Across all buildings</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Buildings Monitored</p>
+            <h2>{{ building_count }}</h2>
+            <span>Connected locations</span>
+        </div>
+
+        <div class="stat-card warning-card">
+            <p>Possible Leak Alerts</p>
+            <h2>{{ alerts }}</h2>
+            <span>Requires attention</span>
+        </div>
+
+    </section>
+
+    <section class="content">
+
+        <div class="panel">
+            <h2>Building Water Consumption</h2>
+            <p>Current usage compared with normal usage.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Building</th>
+                            <th>Current Usage</th>
+                            <th>Normal Usage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for building in buildings %}
+                        <tr>
+                            <td>{{ building.name }}</td>
+                            <td>{{ building.usage }} L</td>
+                            <td>{{ building.normal }} L</td>
+                            <td>
+                                {% if building.status == "Possible Leak" %}
+                                <span class="status danger">
+                                    Possible Leak
+                                </span>
+                                {% else %}
+                                <span class="status safe">Normal</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel alerts-panel">
+            <h2>Detection Alerts</h2>
+
+            {% for building in buildings %}
+                {% if building.status == "Possible Leak" %}
+                <div class="alert">
+                    <span>⚠️</span>
+                    <div>
+                        <strong>{{ building.name }}</strong>
+                        <p>Unusual water consumption detected.
+                        Please inspect this location.</p>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+
+            {% if alerts == 0 %}
+            <p>No unusual consumption detected.</p>
+            {% endif %}
+        </div>
+
+    </section>
+
+    <footer>
+        AquaGuard | Smart Water Leak Detection System
+    </footer>
+
+</main>
+
+</body>
+</html>
